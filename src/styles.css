@@ -1,0 +1,104 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --aurea-paper: #f4f0e7;
+  --aurea-paper-2: #e7e1d4;
+  --aurea-surface: #fbf8f2;
+  --aurea-ink: #142033;
+  --aurea-muted: #5c6573;
+  --aurea-subtle: #7b7268;
+  --aurea-line: rgba(20, 32, 51, 0.12);
+  --aurea-navy: #10243f;
+  --aurea-on-navy: #f7f3ea;
+  --aurea-gold: #a68445;
+  --aurea-gold-deep: #7a5b24;
+  --aurea-ok: #1d6b45;
+  --aurea-danger: #8d2f2f;
+  --aurea-font-sans: "Outfit", "Avenir Next", "Segoe UI", sans-serif;
+  --aurea-font-display: "Fraunces", "Iowan Old Style", Palatino, Georgia, serif;
+  --motion-quick: 150ms;
+  --motion-fast: 250ms;
+  --ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);
+  color-scheme: light;
+}
+
+.dark {
+  --aurea-paper: #0e1522;
+  --aurea-paper-2: #1a2333;
+  --aurea-surface: #141c2b;
+  --aurea-ink: #f3eee4;
+  --aurea-muted: #c4bfb4;
+  --aurea-subtle: #9a948a;
+  --aurea-line: rgba(243, 238, 228, 0.14);
+  --aurea-navy: #f3eee4;
+  --aurea-on-navy: #10243f;
+  --aurea-gold: #d4b36a;
+  --aurea-gold-deep: #e6cc8e;
+  --aurea-ok: #8dcead;
+  --aurea-danger: #f0b4b4;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-paper: var(--aurea-paper);
+  --color-paper-2: var(--aurea-paper-2);
+  --color-surface: var(--aurea-surface);
+  --color-ink: var(--aurea-ink);
+  --color-muted: var(--aurea-muted);
+  --color-subtle: var(--aurea-subtle);
+  --color-line: var(--aurea-line);
+  --color-navy: var(--aurea-navy);
+  --color-on-navy: var(--aurea-on-navy);
+  --color-gold: var(--aurea-gold);
+  --color-gold-deep: var(--aurea-gold-deep);
+  --color-ok: var(--aurea-ok);
+  --color-danger: var(--aurea-danger);
+  --font-sans: var(--aurea-font-sans);
+  --font-display: var(--aurea-font-display);
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  body {
+    min-height: 100vh;
+    background: var(--aurea-paper);
+    color: var(--aurea-ink);
+    font-family: var(--aurea-font-sans);
+    line-height: 1.5;
+  }
+  h1, h2, h3 {
+    font-family: var(--aurea-font-display);
+    text-wrap: balance;
+    line-height: 1.15;
+  }
+  p { text-wrap: pretty; }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) { cursor: pointer; }
+  input::placeholder, textarea::placeholder { color: var(--aurea-subtle); }
+  summary { list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  :focus-visible {
+    outline: 2px solid var(--aurea-navy);
+    outline-offset: 2px;
+  }
+}
+
+@keyframes aurea-modal {
+  from { opacity: 0; transform: translate(-50%, -48%) scale(0.96); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+.aurea-modal {
+  animation: aurea-modal var(--motion-fast) var(--ease-smooth-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aurea-modal { animation: none; }
+  .aurea-star { transition: none; }
+  .animate-pulse { animation: none; }
+}
