@@ -114,7 +114,7 @@ function PlansPage() {
               <p className="text-sm font-medium text-ink">2. Envoyez la capture du paiement effectué</p>
               <label className="flex min-h-11 cursor-pointer items-center justify-center rounded-lg border border-line bg-surface px-4 py-3 text-center text-sm font-medium text-ink hover:bg-paper-2">
                 {proofName || "Choisir une capture d’écran"}
-                <input className="sr-only" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" onChange={(event) => readProof(event.target.files?.[0])} />
+                <input className="sr-only" type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => readProof(event.target.files?.[0])} />
               </label>
               <p className="text-xs text-subtle">JPG, PNG ou WebP · 2 Mo maximum</p>
               {paymentProof ? <img src={paymentProof} alt="Aperçu de la capture de paiement" className="max-h-48 rounded-xl border border-line object-contain" /> : null}
