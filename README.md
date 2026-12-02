@@ -1,46 +1,50 @@
 # Aurea
 
-Aurea is a French-language rewards and hotel discovery app built with React,
-TanStack Start, and Vite.
+Aurea est une application de récompenses et de découverte d'hôtels, conçue avec
+React, TanStack Start et Vite.
 
-## Run locally
+## Lancer le projet en local
 
-Requirements: Node.js 22 or newer and npm.
+Prérequis : Node.js 22 ou une version ultérieure, ainsi que npm.
 
 ```bash
 npm install
 npm run dev
 ```
 
-The app uses an embedded PostgreSQL-compatible database for local development
-when `DATABASE_URL` is not set.
+Pour le développement local, si `DATABASE_URL` n'est pas définie, l'application
+utilise une base de données intégrée compatible avec PostgreSQL.
 
-## Deploy to Vercel
+## Déployer sur Vercel
 
-1. Push this repository to GitHub and import it into Vercel.
-2. Set the project environment variables in Vercel before deploying.
-3. Use the default build command, `npm run build`. The included Vercel
-   configuration installs production dependencies; Vercel will use the
-   package's build script.
+1. Envoyez ce dépôt sur GitHub, puis importez-le dans Vercel.
+2. Avant le déploiement, configurez les variables d'environnement du projet dans
+   Vercel.
+3. Utilisez la commande de compilation `npm run build`. La configuration fournie
+   pour Vercel installe les dépendances de production et utilise le script de
+   compilation du projet.
 
-For persistent production data, provide a PostgreSQL connection string as
-`DATABASE_URL`. The build applies the SQL migrations in `migrations/`.
-Without it, the app's embedded database is not suitable for durable production
-storage.
+Pour conserver les données en production, définissez `DATABASE_URL` avec
+l'adresse de connexion à une base PostgreSQL. La compilation applique les
+migrations SQL du dossier `migrations/`. Sans cette variable, la base intégrée
+à l'application ne convient pas au stockage durable en production.
 
-Authentication requires your own configured OAuth broker credentials:
+L'authentification nécessite les identifiants de votre propre client auprès
+d'un courtier OAuth configuré :
 
-- `BETTER_AUTH_URL`: the deployed app's public base URL.
-- `BETTER_AUTH_SECRET`: a randomly generated secret.
-- `GROK_AUTH_CLIENT_ID` and `GROK_AUTH_CLIENT_SECRET`: credentials issued for
-  your OAuth broker client.
-- `GROK_AUTH_ISSUER`: optional; defaults to `https://auth.grok.me`.
+- `BETTER_AUTH_URL` : l'adresse publique de l'application déployée.
+- `BETTER_AUTH_SECRET` : une clé secrète générée aléatoirement.
+- `GROK_AUTH_CLIENT_ID` et `GROK_AUTH_CLIENT_SECRET` : les identifiants fournis
+  pour votre client auprès du courtier OAuth.
+- `GROK_AUTH_ISSUER` : facultative ; sa valeur par défaut est
+  `https://auth.grok.me`.
 
-Set `AUREA_ADMIN_EMAIL` to the email address that should receive administrator
-access. Add secrets only in your deployment provider's environment-variable
-settings; never commit `.env` files.
+Définissez `AUREA_ADMIN_EMAIL` avec l'adresse courriel qui doit bénéficier des
+droits d'administration. Ajoutez les secrets uniquement dans les paramètres de
+variables d'environnement de votre hébergeur ; ne transmettez jamais de fichier
+`.env` au dépôt.
 
-## Useful commands
+## Commandes utiles
 
 ```bash
 npm run typecheck

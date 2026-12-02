@@ -10,6 +10,16 @@ const rawDatabaseUrl =
 const databaseUrl =
   rawDatabaseUrl && rawDatabaseUrl.trim() ? rawDatabaseUrl : undefined;
 
+// PGlite is a local/live-preview fallback. Production serverless deployments
+// must use a persistent Postgres database; silently falling back to PGlite on
+// Vercel can fail when its WASM data file is not included in the function bundle
+// and would not provide durable storage even if it loaded successfully.
+if (!databaseUrl && process.env.NODE_ENV === "production") {
+  throw new Error(
+    "DATABASE_URL is required in production. Configure a PostgreSQL connection string in the deployment environment.",
+  );
+}
+
 /**
  * Active backend: real **Neon** when `DATABASE_URL` is set (deployed / configured
  * sandbox), otherwise a local embedded **PGLite** (Postgres compiled to WASM) so

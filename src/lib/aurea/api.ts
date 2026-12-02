@@ -66,7 +66,7 @@ function validate<T>(schema: z.ZodType<T>) {
   };
 }
 
-const CATALOG_REVISION = "western-hotels-30-day-120-v2";
+const CATALOG_REVISION = "western-hotels-30-day-120-v3";
 const catalogState = globalThis as typeof globalThis & {
   __aureaCatalogSync__?: Promise<void>;
 };
@@ -372,7 +372,7 @@ async function syncCatalog(sql: Sql): Promise<void> {
         `${hotelBrands[index % hotelBrands.length]} ${city}`,
         city,
         country,
-        `Hôtel fictif à ${city}. Photographie d’illustration libre issue d’Unsplash.`,
+        "",
         `https://images.unsplash.com/${photoId}?auto=format&fit=crop&w=1200&q=80`,
       ] as const;
     });
@@ -411,6 +411,10 @@ async function syncCatalog(sql: Sql): Promise<void> {
           "update hotels set name = $2, city = $3, country = $4, description = $5 where id = $1",
           [id, name, city, country, description],
         ),
+      ),
+      sql.query(
+        "update hotels set description = '' where description like $1",
+        ["Hôtel fictif à %"],
       ),
       sql.query(
         `insert into hotels (name, city, country, description, image_url)
