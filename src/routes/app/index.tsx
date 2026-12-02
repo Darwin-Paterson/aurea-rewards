@@ -1,4 +1,4 @@
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { Link, Navigate, createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
 import { rateHotel } from "@/lib/aurea/api";
@@ -13,6 +13,7 @@ function TodayPage() {
   const home = useHome();
   const { refresh } = useAurea();
   const [busyId, setBusyId] = useState<number | null>(null);
+  if (home.profile.role === "admin") return <Navigate to="/app/admin" />;
   const total = home.hotels.length;
   const done = home.ratedCount >= total && total > 0;
   const width = total === 0 ? 0 : Math.round((home.ratedCount / total) * 100);
