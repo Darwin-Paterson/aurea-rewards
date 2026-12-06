@@ -20,6 +20,50 @@ function TodayPage() {
 
   return (
     <div>
+      <section className="mb-6 rounded-3xl border border-line bg-surface p-5" aria-labelledby="getting-started-title">
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">Guide de démarrage</p>
+        <h2 id="getting-started-title" className="mt-1 font-display text-2xl text-ink">
+          Bienvenue sur Auréa Rewards
+        </h2>
+        <p className="mt-2 max-w-3xl text-sm text-muted">
+          Voici comment utiliser votre espace, de la souscription au suivi de vos récompenses.
+        </p>
+        <ol className="mt-5 grid gap-4 md:grid-cols-2">
+          <li className="flex gap-3">
+            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-paper-2 text-sm font-semibold text-ink">1</span>
+            <div>
+              <h3 className="text-sm font-semibold text-ink">Choisissez un forfait</h3>
+              <p className="mt-1 text-sm text-muted">Dans « Forfaits », sélectionnez le niveau qui vous convient.</p>
+            </div>
+          </li>
+          <li className="flex gap-3">
+            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-paper-2 text-sm font-semibold text-ink">2</span>
+            <div>
+              <h3 className="text-sm font-semibold text-ink">Payez et envoyez la preuve</h3>
+              <p className="mt-1 text-sm text-muted">Effectuez le paiement avec MTN Mobile Money ou Orange Money, puis joignez la capture. L’administrateur vérifie le paiement avant l’activation du forfait.</p>
+            </div>
+          </li>
+          <li className="flex gap-3">
+            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-paper-2 text-sm font-semibold text-ink">3</span>
+            <div>
+              <h3 className="text-sm font-semibold text-ink">Notez les hôtels du jour</h3>
+              <p className="mt-1 text-sm text-muted">Une fois le forfait actif, notez les quatre hôtels de la sélection quotidienne. La récompense prévue par votre forfait est créditée quand les quatre notes sont enregistrées.</p>
+            </div>
+          </li>
+          <li className="flex gap-3">
+            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-paper-2 text-sm font-semibold text-ink">4</span>
+            <div>
+              <h3 className="text-sm font-semibold text-ink">Suivez votre solde</h3>
+              <p className="mt-1 text-sm text-muted">Consultez « Portefeuille » pour voir votre solde et vos opérations. Le code de parrainage se trouve dans votre profil.</p>
+            </div>
+          </li>
+        </ol>
+        {!home.plan ? (
+          <Link to="/app/plans" className={`${buttonVariants()} mt-5`}>
+            Voir les forfaits
+          </Link>
+        ) : null}
+      </section>
       <h1 className="mt-1 font-display text-4xl tracking-tight text-ink">Aujourd'hui</h1>
       <p className="mt-2 text-muted">
         {home.ratedCount}/{total || 4} hôtels notés aujourd'hui

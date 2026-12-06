@@ -1131,7 +1131,7 @@ export const purchasePlan = createServerFn({ method: "POST" })
       insert into subscriptions (user_id, plan_id, starts_on, ends_on, amount_fcfa, method, destination, status, payment_proof)
       values (
         ${context.userId}, ${plan.id}, ${today}::date, ${endsOn}::date,
-        ${plan.priceFcfa}, ${data.method}, ${data.method === "mtn" ? "671313869" : data.method === "orange" ? "691794869" : "bank-transfer"}, 'pending', ${data.paymentProof}
+        ${plan.priceFcfa}, ${data.method}, ${data.method === "mtn" ? "671313869" : data.method === "orange" ? "689000684" : "bank-transfer"}, 'pending', ${data.paymentProof}
       )
     `;
     await notify(
