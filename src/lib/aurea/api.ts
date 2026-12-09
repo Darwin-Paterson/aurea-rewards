@@ -679,6 +679,26 @@ async function readMin(sql: Sql): Promise<number> {
   return Number.isFinite(amount) ? amount : 2000;
 }
 
+async function getWithdrawalEligibility(
+  sql: Sql,
+  userId: string,
+): Promise<{ approvedWithdrawalCount: number; referredCount: number }> {
+  const rows = await sql<{
+    approved_withdrawal_count: number;
+    referred_count: number;
+  }>`
+    select
+      (select count(*)::int from withdrawals
+       where user_id = ${userId} and status = 'approved') as approved_withdrawal_count,
+      (select count(distinct referred_user_id)::int from referrals
+       where referrer_user_id = ${userId}) as referred_count
+  `;
+  return {
+    approvedWithdrawalCount: asInt(rows[0]?.approved_withdrawal_count),
+    referredCount: asInt(rows[0]?.referred_count),
+  };
+}
+
 async function readBankTransferDetails(
   sql: Sql,
 ): Promise<BankTransferDetails | null> {
@@ -1370,6 +1390,18 @@ export const requestWithdrawal = createServerFn({ method: "POST" })
         `Le seuil de retrait est de ${minimum.toLocaleString("fr-FR")} FCFA.`,
       );
     }
+    const withdrawalEligibility = await getWithdrawalEligibility(
+      sql,
+      context.userId,
+    );
+    if (
+      withdrawalEligibility.approvedWithdrawalCount >= 2 &&
+      withdrawalEligibility.referredCount < 1
+    ) {
+      throw new Error(
+        "Après deux retraits validés, vous devez parrainer au moins une personne avant d’en demander un autre. Partagez votre lien de parrainage depuis votre profil et demandez à cette personne de créer son compte avec ce lien.",
+      );
+    }
     const destination =
       data.method === "bank"
         ? `Titulaire : ${data.accountHolder} · Banque : ${data.bankName} · Compte/IBAN : ${data.accountNumber}`
@@ -1451,6 +1483,10 @@ export const getWallet = createServerFn({ method: "GET" })
   .handler(async ({ context }): Promise<WalletData> => {
     const profile = await ensureProfile(context.userId);
     const sql = await db();
+    const withdrawalEligibility = await getWithdrawalEligibility(
+      sql,
+      context.userId,
+    );
     const rewards = await sql<{ id: number; day: string; amount_fcfa: number }>`
       select id, day::text as day, amount_fcfa from rewards
       where user_id = ${context.userId} order by day desc limit 60
@@ -1490,6 +1526,8 @@ export const getWallet = createServerFn({ method: "GET" })
     return {
       balanceFcfa: profile.balanceFcfa,
       minWithdrawal: await readMin(sql),
+      approvedWithdrawalCount: withdrawalEligibility.approvedWithdrawalCount,
+      referredCount: withdrawalEligibility.referredCount,
       rewards: rewards.map((row) => ({
         id: asInt(row.id),
         day: String(row.day).slice(0, 10),

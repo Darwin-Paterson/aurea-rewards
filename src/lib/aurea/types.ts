@@ -111,6 +111,8 @@ export type HistoryItem = {
 export type WalletData = {
   balanceFcfa: number;
   minWithdrawal: number;
+  approvedWithdrawalCount: number;
+  referredCount: number;
   rewards: { id: number; day: string; amountFcfa: number }[];
   withdrawals: {
     id: number;

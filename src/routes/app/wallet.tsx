@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { getWallet, requestWithdrawal } from "@/lib/aurea/api";
@@ -35,6 +35,10 @@ function WalletPage() {
     load();
   }, []);
 
+  const needsReferral =
+    (wallet?.approvedWithdrawalCount ?? 0) >= 2 &&
+    (wallet?.referredCount ?? 0) < 1;
+
   return (
     <div>
       <PageHead title="Portefeuille" />
@@ -45,6 +49,17 @@ function WalletPage() {
         <p className="mt-2 text-sm text-subtle">
           Seuil de retrait : {wallet ? fcfa(wallet.minWithdrawal) : "—"}.
         </p>
+        {needsReferral ? (
+          <div className="mt-4 rounded-2xl border border-line bg-paper-2 p-4 text-sm text-ink" role="alert">
+            <p className="font-semibold">Parrainage requis pour votre prochain retrait</p>
+            <p className="mt-1 text-muted">
+              Après deux retraits validés, vous devez parrainer une personne. Partagez votre lien depuis votre profil et demandez à cette personne de créer son compte avec ce lien.
+            </p>
+            <Link to="/app/profile" className="mt-2 inline-block font-medium underline underline-offset-2">
+              Ouvrir mon profil
+            </Link>
+          </div>
+        ) : null}
         <form
           className="mt-5 grid gap-3 md:grid-cols-2"
           onSubmit={(event) => {
@@ -91,8 +106,8 @@ function WalletPage() {
             <Field label="Numéro mobile" value={destination} onChange={(event) => setDestination(event.target.value)} required minLength={3} maxLength={80} />
           )}
           <div className="flex items-end">
-            <Button type="submit" className="w-full" disabled={busy}>
-              {busy ? "Envoi…" : "Retirer mes gains"}
+            <Button type="submit" className="w-full" disabled={busy || needsReferral}>
+              {busy ? "Envoi…" : needsReferral ? "Parrainage requis" : "Retirer mes gains"}
             </Button>
           </div>
         </form>

@@ -103,7 +103,9 @@ function createNeonSql(): Promise<Sql> {
     types.setTypeParser(OID_INT8, Number);
     types.setTypeParser(OID_DATE, identity);
     types.setTypeParser(OID_INTERVAL, identity);
-    const pool = new Pool({ connectionString: databaseUrl });
+    // Keep each warm Vercel function instance from opening the driver's default
+    // ten connections against Supabase's much smaller shared pooler limits.
+    const pool = new Pool({ connectionString: databaseUrl, max: 1 });
     return toSql(async <T>(text: string, params: unknown[]) => {
       const res = await pool.query(text, params);
       return res.rows as T[];
