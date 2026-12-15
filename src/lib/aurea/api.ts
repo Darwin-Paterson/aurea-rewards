@@ -225,15 +225,7 @@ async function syncCatalog(sql: Sql): Promise<void> {
     if (current[0]?.value === CATALOG_REVISION) return;
 
     const plans = [
-      [
-        "basic",
-        "Basic",
-        4000,
-        400,
-        30,
-        "Quatre notes par jour, pour prendre le rythme.",
-        1,
-      ],
+      ["basic", "Basic", 4000, 400, 30, "Quatre notes par jour, pour prendre le rythme.", 1],
       [
         "silver",
         "Silver",
@@ -366,8 +358,7 @@ async function syncCatalog(sql: Sql): Promise<void> {
       "The Westbury",
     ] as const;
     const additionalHotels = UNSPLASH_HOTEL_PHOTO_IDS.map((photoId, index) => {
-      const [city, country] =
-        destinations[Math.floor(index / hotelBrands.length)];
+      const [city, country] = destinations[Math.floor(index / hotelBrands.length)];
       return [
         `${hotelBrands[index % hotelBrands.length]} ${city}`,
         city,
@@ -377,9 +368,7 @@ async function syncCatalog(sql: Sql): Promise<void> {
       ] as const;
     });
     if (additionalHotels.length !== 112) {
-      throw new Error(
-        "Le catalogue doit contenir exactement 112 nouvelles photos.",
-      );
+      throw new Error("Le catalogue doit contenir exactement 112 nouvelles photos.");
     }
     const additionalHotelRows = additionalHotels
       .map((_, index) => {
@@ -387,9 +376,7 @@ async function syncCatalog(sql: Sql): Promise<void> {
         return `($${offset + 1}, $${offset + 2}, $${offset + 3}, $${offset + 4}, $${offset + 5})`;
       })
       .join(", ");
-    const additionalHotelValues = additionalHotels.flatMap((hotel) => [
-      ...hotel,
-    ]);
+    const additionalHotelValues = additionalHotels.flatMap((hotel) => [...hotel]);
 
     await sql`
       create unique index if not exists hotels_unsplash_photo_uq
@@ -412,10 +399,9 @@ async function syncCatalog(sql: Sql): Promise<void> {
           [id, name, city, country, description],
         ),
       ),
-      sql.query(
-        "update hotels set description = '' where description like $1",
-        ["Hôtel fictif à %"],
-      ),
+      sql.query("update hotels set description = '' where description like $1", [
+        "Hôtel fictif à %",
+      ]),
       sql.query(
         `insert into hotels (name, city, country, description, image_url)
          values ${additionalHotelRows}
@@ -480,11 +466,7 @@ function isUnique(error: unknown): boolean {
 function cleanImage(url: string): string {
   const value = url.trim();
   if (value.startsWith("/")) {
-    if (
-      value.startsWith("//") ||
-      value.includes("..") ||
-      value.includes("\\")
-    ) {
+    if (value.startsWith("//") || value.includes("..") || value.includes("\\")) {
       throw new Error("Image invalide.");
     }
     return value;
@@ -602,12 +584,8 @@ async function ensureProfile(userId: string): Promise<Profile> {
     if (!auth[0]) throw new Error("Session introuvable.");
     const { getAdminEmail } = await import("@/lib/aurea/admin-config.server");
     const adminEmail = getAdminEmail();
-    const matchesAdmin =
-      adminEmail && auth[0].email.trim().toLowerCase() === adminEmail;
-    const role =
-      matchesAdmin && (auth[0].email_verified || localPasswordAdmin)
-        ? "admin"
-        : "user";
+    const matchesAdmin = adminEmail && auth[0].email.trim().toLowerCase() === adminEmail;
+    const role = matchesAdmin && (auth[0].email_verified || localPasswordAdmin) ? "admin" : "user";
     await sql`
       insert into profiles (user_id, display_name, photo_url, role)
       values (${userId}, ${auth[0].name || "Membre"}, ${auth[0].image}, ${role})
@@ -699,9 +677,7 @@ async function getWithdrawalEligibility(
   };
 }
 
-async function readBankTransferDetails(
-  sql: Sql,
-): Promise<BankTransferDetails | null> {
+async function readBankTransferDetails(sql: Sql): Promise<BankTransferDetails | null> {
   const rows = await sql<{ value: string }>`
     select value from app_settings where key = 'bank_transfer_details'
   `;
@@ -772,17 +748,10 @@ async function lineupHotels(
         .filter((hotel): hotel is Hotel => Boolean(hotel));
       if (picked.length === 4) return { hotels: picked, manual: true };
     }
-    const available = [...activeIds]
-      .sort((a, b) => a - b)
-      .filter((id) => !used.has(id));
-    const ids =
-      available.length >= 4
-        ? available.slice(0, 4)
-        : pickFour(activeIds, today);
+    const available = [...activeIds].sort((a, b) => a - b).filter((id) => !used.has(id));
+    const ids = available.length >= 4 ? available.slice(0, 4) : pickFour(activeIds, today);
     return {
-      hotels: ids
-        .map((id) => byId.get(id))
-        .filter((hotel): hotel is Hotel => Boolean(hotel)),
+      hotels: ids.map((id) => byId.get(id)).filter((hotel): hotel is Hotel => Boolean(hotel)),
       manual: false,
     };
   }
@@ -799,18 +768,12 @@ async function lineupHotels(
     today,
   );
   return {
-    hotels: ids
-      .map((id) => byId.get(id))
-      .filter((hotel): hotel is Hotel => Boolean(hotel)),
+    hotels: ids.map((id) => byId.get(id)).filter((hotel): hotel is Hotel => Boolean(hotel)),
     manual: false,
   };
 }
 
-async function currentPlan(
-  sql: Sql,
-  userId: string,
-  today: string,
-): Promise<ActivePlan | null> {
+async function currentPlan(sql: Sql, userId: string, today: string): Promise<ActivePlan | null> {
   await sql`
     update subscriptions set status = 'expired'
     where user_id = ${userId} and status = 'active' and ends_on < ${today}::date
@@ -846,13 +809,7 @@ async function currentPlan(
   };
 }
 
-async function notify(
-  sql: Sql,
-  userId: string,
-  kind: string,
-  title: string,
-  body: string,
-) {
+async function notify(sql: Sql, userId: string, kind: string, title: string, body: string) {
   await sql`
     insert into notifications (user_id, kind, title, body)
     values (${userId}, ${kind}, ${title}, ${body})
@@ -870,16 +827,13 @@ async function maybeGrant(
   const existing = await sql<{ amount_fcfa: number }>`
     select amount_fcfa from rewards where user_id = ${userId} and day = ${today}::date
   `;
-  if (existing[0])
-    return { amount: asInt(existing[0].amount_fcfa), granted: false };
-  if (!rewardFcfa || lineupIds.length === 0)
-    return { amount: null, granted: false };
+  if (existing[0]) return { amount: asInt(existing[0].amount_fcfa), granted: false };
+  if (!rewardFcfa || lineupIds.length === 0) return { amount: null, granted: false };
   const rated = await sql<{ hotel_id: number }>`
     select hotel_id from ratings where user_id = ${userId} and day = ${today}::date
   `;
   const have = new Set(rated.map((row) => asInt(row.hotel_id)));
-  if (!lineupIds.every((id) => have.has(id)))
-    return { amount: null, granted: false };
+  if (!lineupIds.every((id) => have.has(id))) return { amount: null, granted: false };
   const inserted = await sql<{ amount_fcfa: number }>`
     insert into rewards (user_id, day, amount_fcfa)
     values (${userId}, ${today}::date, ${rewardFcfa})
@@ -919,11 +873,7 @@ function streakOf(days: string[], today: string): number {
   return count;
 }
 
-function badgesFor(
-  ratings: number,
-  rewardDays: number,
-  streak: number,
-): Badge[] {
+function badgesFor(ratings: number, rewardDays: number, streak: number): Badge[] {
   return [
     {
       id: "first",
@@ -996,9 +946,7 @@ export const getHome = createServerFn({ method: "GET" })
       select hotel_id, stars, comment from ratings
       where user_id = ${context.userId} and day = ${today}::date
     `;
-    const byHotel = new Map(
-      ratingRows.map((row) => [asInt(row.hotel_id), row]),
-    );
+    const byHotel = new Map(ratingRows.map((row) => [asInt(row.hotel_id), row]));
     const hotels: TodayHotel[] = lineup.map((hotel) => {
       const rating = byHotel.get(hotel.id);
       return {
@@ -1078,8 +1026,7 @@ export const rateHotel = createServerFn({ method: "POST" })
     const sql = await db();
     const today = todayInAbidjan();
     const plan = await currentPlan(sql, context.userId, today);
-    if (!plan)
-      throw new Error("Souscrivez un forfait pour noter les hôtels du jour.");
+    if (!plan) throw new Error("Souscrivez un forfait pour noter les hôtels du jour.");
     const { hotels } = await lineupHotels(sql, today);
     if (!hotels.some((hotel) => hotel.id === data.hotelId)) {
       throw new Error("Cet hôtel ne fait pas partie de la sélection du jour.");
@@ -1097,8 +1044,7 @@ export const rateHotel = createServerFn({ method: "POST" })
         )
       `;
     } catch (error) {
-      if (isUnique(error))
-        throw new Error("Vous avez déjà noté cet hôtel aujourd'hui.");
+      if (isUnique(error)) throw new Error("Vous avez déjà noté cet hôtel aujourd'hui.");
       throw error;
     }
     const grant = await maybeGrant(
@@ -1116,8 +1062,7 @@ export const rateHotel = createServerFn({ method: "POST" })
     return {
       granted: grant.granted,
       rewardFcfa: grant.amount,
-      ratedCount: ratedRows.filter((row) => lineup.has(asInt(row.hotel_id)))
-        .length,
+      ratedCount: ratedRows.filter((row) => lineup.has(asInt(row.hotel_id))).length,
     };
   });
 
@@ -1306,8 +1251,7 @@ export const attachReferral = createServerFn({ method: "POST" })
   .validator(validate(z.object({ code: z.string().trim().min(1).max(20) })))
   .handler(async ({ context, data }) => {
     const code = data.code.toUpperCase();
-    if (!/^[A-F0-9]{12}$/.test(code))
-      throw new Error("Code de parrainage invalide.");
+    if (!/^[A-F0-9]{12}$/.test(code)) throw new Error("Code de parrainage invalide.");
     const sql = await db();
     const inviterRows = await sql<{ user_id: string }>`
       select user_id from profiles where referral_code = ${code} limit 1
@@ -1321,8 +1265,7 @@ export const attachReferral = createServerFn({ method: "POST" })
       select referrer_user_id from referrals where referred_user_id = ${context.userId}
     `;
     if (existing[0]) {
-      if (existing[0].referrer_user_id === inviter.user_id)
-        return { attached: true };
+      if (existing[0].referrer_user_id === inviter.user_id) return { attached: true };
       throw new Error("Un parrain est déjà associé à ce compte.");
     }
 
@@ -1330,13 +1273,8 @@ export const attachReferral = createServerFn({ method: "POST" })
       select "createdAt"::text as created_at from "user" where id = ${context.userId}
     `;
     const createdAt = Date.parse(userRows[0]?.created_at ?? "");
-    if (
-      !Number.isFinite(createdAt) ||
-      Date.now() - createdAt > 60 * 60 * 1000
-    ) {
-      throw new Error(
-        "Le code doit être associé lors de la création du compte.",
-      );
+    if (!Number.isFinite(createdAt) || Date.now() - createdAt > 60 * 60 * 1000) {
+      throw new Error("Le code doit être associé lors de la création du compte.");
     }
 
     await ensureProfile(context.userId);
@@ -1386,14 +1324,9 @@ export const requestWithdrawal = createServerFn({ method: "POST" })
     const sql = await db();
     const minimum = await readMin(sql);
     if (data.amountFcfa < minimum) {
-      throw new Error(
-        `Le seuil de retrait est de ${minimum.toLocaleString("fr-FR")} FCFA.`,
-      );
+      throw new Error(`Le seuil de retrait est de ${minimum.toLocaleString("fr-FR")} FCFA.`);
     }
-    const withdrawalEligibility = await getWithdrawalEligibility(
-      sql,
-      context.userId,
-    );
+    const withdrawalEligibility = await getWithdrawalEligibility(sql, context.userId);
     if (
       withdrawalEligibility.approvedWithdrawalCount >= 2 &&
       withdrawalEligibility.referredCount < 1
@@ -1483,10 +1416,7 @@ export const getWallet = createServerFn({ method: "GET" })
   .handler(async ({ context }): Promise<WalletData> => {
     const profile = await ensureProfile(context.userId);
     const sql = await db();
-    const withdrawalEligibility = await getWithdrawalEligibility(
-      sql,
-      context.userId,
-    );
+    const withdrawalEligibility = await getWithdrawalEligibility(sql, context.userId);
     const rewards = await sql<{ id: number; day: string; amount_fcfa: number }>`
       select id, day::text as day, amount_fcfa from rewards
       where user_id = ${context.userId} order by day desc limit 60
@@ -1571,38 +1501,35 @@ export const adminOverview = createServerFn({ method: "GET" })
     const sql = await db();
     const today = todayInAbidjan();
     const start = addDays(today, -13);
-    const [users, hotels, ratings, paid, pending, subs, seriesRows, mixRows] =
-      await Promise.all([
-        sql<{ n: number }>`select count(*)::int as n from profiles`,
-        sql<{
-          n: number;
-        }>`select count(*)::int as n from hotels where active = true`,
-        sql<{ n: number }>`select count(*)::int as n from ratings`,
-        sql<{
-          n: number;
-        }>`select coalesce(sum(amount_fcfa), 0)::int as n from withdrawals where status = 'approved'`,
-        sql<{
-          n: number;
-        }>`select count(*)::int as n from withdrawals where status = 'pending'`,
-        sql<{
-          n: number;
-        }>`select count(*)::int as n from subscriptions where status = 'active' and ends_on >= ${today}::date`,
-        sql<{ day: string; n: number }>`
+    const [users, hotels, ratings, paid, pending, subs, seriesRows, mixRows] = await Promise.all([
+      sql<{ n: number }>`select count(*)::int as n from profiles`,
+      sql<{
+        n: number;
+      }>`select count(*)::int as n from hotels where active = true`,
+      sql<{ n: number }>`select count(*)::int as n from ratings`,
+      sql<{
+        n: number;
+      }>`select coalesce(sum(amount_fcfa), 0)::int as n from withdrawals where status = 'approved'`,
+      sql<{
+        n: number;
+      }>`select count(*)::int as n from withdrawals where status = 'pending'`,
+      sql<{
+        n: number;
+      }>`select count(*)::int as n from subscriptions where status = 'active' and ends_on >= ${today}::date`,
+      sql<{ day: string; n: number }>`
         select day::text as day, count(*)::int as n from ratings
         where day >= ${start}::date and day <= ${today}::date
         group by day
       `,
-        sql<{ name: string; n: number }>`
+      sql<{ name: string; n: number }>`
         select p.name, count(*)::int as n
         from subscriptions s join plans p on p.id = s.plan_id
         where s.status = 'active' and s.ends_on >= ${today}::date
         group by p.name, p.sort_order
         order by p.sort_order
       `,
-      ]);
-    const byDay = new Map(
-      seriesRows.map((row) => [String(row.day).slice(0, 10), asInt(row.n)]),
-    );
+    ]);
+    const byDay = new Map(seriesRows.map((row) => [String(row.day).slice(0, 10), asInt(row.n)]));
     const series = Array.from({ length: 14 }, (_, index) => {
       const day = addDays(start, index);
       return { day, ratings: byDay.get(day) ?? 0 };
@@ -1665,10 +1592,19 @@ export const adminSetUser = createServerFn({ method: "POST" })
   .middleware([authMiddleware])
   .validator(
     validate(
-      z.object({
-        userId: z.string().min(1),
-        banned: z.boolean().optional(),
-      }),
+      z
+        .object({
+          userId: z.string().min(1),
+          banned: z.boolean().optional(),
+          balanceFcfa: z.number().int().min(0).max(2_000_000_000).optional(),
+          balanceReason: z.string().trim().min(3).max(300).optional(),
+        })
+        .refine(
+          (data) =>
+            data.banned !== undefined ||
+            (data.balanceFcfa !== undefined && data.balanceReason !== undefined),
+          { message: "Indiquez un changement à effectuer et son motif." },
+        ),
     ),
   )
   .handler(async ({ context, data }) => {
@@ -1677,11 +1613,38 @@ export const adminSetUser = createServerFn({ method: "POST" })
     if (data.userId === actor.userId && data.banned) {
       throw new Error("Vous ne pouvez pas suspendre votre propre compte.");
     }
-    await sql`
-      update profiles
-      set banned = coalesce(${data.banned ?? null}, banned)
-      where user_id = ${data.userId}
-    `;
+    if (data.banned !== undefined) {
+      await sql`
+        update profiles set banned = ${data.banned}
+        where user_id = ${data.userId}
+      `;
+    }
+    if (data.balanceFcfa !== undefined) {
+      if (!data.balanceReason) throw new Error("Le motif de modification est obligatoire.");
+      const rows = await sql<{ id: number }>`
+        with current as (
+          select user_id, balance_fcfa
+          from profiles
+          where user_id = ${data.userId}
+          for update
+        ), updated as (
+          update profiles p
+          set balance_fcfa = ${data.balanceFcfa}
+          from current c
+          where p.user_id = c.user_id
+          returning p.user_id, c.balance_fcfa as previous_balance_fcfa,
+                    p.balance_fcfa as new_balance_fcfa
+        )
+        insert into admin_balance_adjustments (
+          user_id, admin_user_id, previous_balance_fcfa, new_balance_fcfa, reason
+        )
+        select user_id, ${actor.userId}, previous_balance_fcfa, new_balance_fcfa,
+               ${data.balanceReason}
+        from updated
+        returning id
+      `;
+      if (!rows.length) throw new Error("Utilisateur introuvable.");
+    }
     return { ok: true };
   });
 
@@ -1707,10 +1670,7 @@ const hotelSchema = z.object({
   active: z.boolean(),
 });
 
-async function ensureRotationPoolStaysComplete(
-  sql: Sql,
-  hotelId: number,
-): Promise<void> {
+async function ensureRotationPoolStaysComplete(sql: Sql, hotelId: number): Promise<void> {
   const hotel = await sql<{ active: boolean }>`
     select active from hotels where id = ${hotelId}
   `;
@@ -1719,9 +1679,7 @@ async function ensureRotationPoolStaysComplete(
     select count(*)::int as n from hotels where active = true
   `;
   if (asInt(active[0]?.n) <= 120) {
-    throw new Error(
-      "Gardez au moins 120 hôtels actifs pour éviter les répétitions sur 30 jours.",
-    );
+    throw new Error("Gardez au moins 120 hôtels actifs pour éviter les répétitions sur 30 jours.");
   }
 }
 
@@ -1785,19 +1743,13 @@ export const adminImportHotels = createServerFn({ method: "POST" })
     for (const line of lines) {
       const cells = line.split(";").map((cell) => cell.trim());
       if (/^nom$/i.test(cells[0] ?? "")) continue;
-      if (cells.length < 5)
-        throw new Error("Chaque ligne : Nom;Ville;Pays;Description;Image");
+      if (cells.length < 5) throw new Error("Chaque ligne : Nom;Ville;Pays;Description;Image");
       const name = cells[0] ?? "";
       const city = cells[1] ?? "";
       const country = cells[2] ?? "";
       const description = cells[3] ?? "";
       const imageUrl = cleanImage(cells.slice(4).join(";"));
-      if (
-        name.length < 2 ||
-        city.length < 2 ||
-        country.length < 2 ||
-        description.length < 10
-      ) {
+      if (name.length < 2 || city.length < 2 || country.length < 2 || description.length < 10) {
         throw new Error(`Ligne incomplète : ${name || "sans nom"}`);
       }
       await sql`
@@ -1830,23 +1782,17 @@ export const adminGetLineup = createServerFn({ method: "GET" })
 
 export const adminSetLineup = createServerFn({ method: "POST" })
   .middleware([authMiddleware])
-  .validator(
-    validate(
-      z.object({ hotelIds: z.array(z.number().int().positive()).length(4) }),
-    ),
-  )
+  .validator(validate(z.object({ hotelIds: z.array(z.number().int().positive()).length(4) })))
   .handler(async ({ context, data }) => {
     await requireAdmin(context.userId);
     const ids = [...new Set(data.hotelIds)];
-    if (ids.length !== 4)
-      throw new Error("Choisissez quatre hôtels distincts.");
+    if (ids.length !== 4) throw new Error("Choisissez quatre hôtels distincts.");
     const sql = await db();
     const rows = await sql<{
       id: number;
     }>`select id from hotels where active = true`;
     const active = new Set(rows.map((row) => asInt(row.id)));
-    if (!ids.every((id) => active.has(id)))
-      throw new Error("Un des hôtels n'est pas disponible.");
+    if (!ids.every((id) => active.has(id))) throw new Error("Un des hôtels n'est pas disponible.");
     const today = todayInAbidjan();
     if (active.size >= 120) {
       const scheduleRows = await sql<{ day: string; hotel_ids: string }>`
@@ -1854,16 +1800,11 @@ export const adminSetLineup = createServerFn({ method: "POST" })
         where day >= ${addDays(today, -29)}::date and day < ${today}::date
       `;
       const savedByDay = new Map(
-        scheduleRows.map((row) => [
-          String(row.day).slice(0, 10),
-          row.hotel_ids,
-        ]),
+        scheduleRows.map((row) => [String(row.day).slice(0, 10), row.hotel_ids]),
       );
       const used = previouslyUsedHotelIds([...active], today, savedByDay);
       if (ids.some((id) => used.has(id))) {
-        throw new Error(
-          "Ces hôtels ont déjà été affichés au cours des 29 derniers jours.",
-        );
+        throw new Error("Ces hôtels ont déjà été affichés au cours des 29 derniers jours.");
       }
     }
     const value = ids.join(",");
@@ -1900,9 +1841,7 @@ export const adminUpdatePlan = createServerFn({ method: "POST" })
 
 export const adminSetMinimum = createServerFn({ method: "POST" })
   .middleware([authMiddleware])
-  .validator(
-    validate(z.object({ amountFcfa: z.number().int().min(0).max(1_000_000) })),
-  )
+  .validator(validate(z.object({ amountFcfa: z.number().int().min(0).max(1_000_000) })))
   .handler(async ({ context, data }) => {
     await requireAdmin(context.userId);
     const sql = await db();
@@ -1982,9 +1921,7 @@ export const adminFinance = createServerFn({ method: "GET" })
       join plans pl on pl.id = s.plan_id
       order by case when s.status = 'pending' then 0 else 1 end, s.id desc limit 40
     `;
-    const mapWithdrawal = (
-      row: (typeof withdrawals)[number],
-    ): AdminWithdrawal => ({
+    const mapWithdrawal = (row: (typeof withdrawals)[number]): AdminWithdrawal => ({
       id: asInt(row.id),
       userId: row.user_id,
       displayName: row.display_name,
@@ -1996,9 +1933,7 @@ export const adminFinance = createServerFn({ method: "GET" })
       note: row.note,
       createdAt: row.created_at,
     });
-    const mapSub = (
-      row: (typeof subscriptions)[number],
-    ): AdminSubscription => ({
+    const mapSub = (row: (typeof subscriptions)[number]): AdminSubscription => ({
       id: asInt(row.id),
       displayName: row.display_name,
       email: row.email,
